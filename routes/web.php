@@ -2,14 +2,15 @@
 
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AllergeenController;
-use App\Http\Controllers\LeveringController;
 use App\Http\Controllers\KlantController;
 use App\Http\Controllers\LeverancierController;
 use App\Http\Controllers\LeverancierLeveringController;
 use App\Http\Controllers\LeverancierProductController;
 use App\Http\Controllers\LeverancierWijzigenController;
+use App\Http\Controllers\LeveringController;
 use App\Http\Controllers\MagazijnController;
 use App\Http\Controllers\MagazijnmedewerkerController;
+use App\Http\Controllers\OverzichtAllergeenController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -32,6 +33,13 @@ Route::get('/magazijn', [MagazijnController::class, 'index'])
 Route::get('/leveranciers', [LeverancierController::class, 'index'])
     ->name('leveranciers.index')
     ->middleware(['auth', 'role:magazijnmedewerker,admin']);
+Route::get('/overzicht-allergenen', [OverzichtAllergeenController::class, 'index'])
+    ->name('allergenen.index')
+    ->middleware(['auth', 'role:manager,admin']);
+Route::get('/overzicht-allergenen/{productId}/leverancier', [OverzichtAllergeenController::class, 'leverancier'])
+    ->whereNumber('productId')
+    ->name('allergenen.leverancier')
+    ->middleware(['auth', 'role:manager,admin']);
 Route::get('/leveranciers/{leverancierId}/producten', [LeverancierProductController::class, 'index'])
     ->whereNumber('leverancierId')
     ->middleware(['auth', 'role:magazijnmedewerker,admin'])

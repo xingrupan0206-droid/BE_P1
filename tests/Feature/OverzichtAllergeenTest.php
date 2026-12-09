@@ -1,0 +1,111 @@
+<?php
+
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+
+it('toont alleen producten met allergenen in alfabetische volgorde en filtert op gekozen allergeen', function () {
+    $user = User::factory()->create(['rolename' => 'manager']);
+
+    DB::table('Allergeen')->insert([
+        ['Id' => 1, 'Naam' => 'Lactose', 'Omschrijving' => 'Bevat lactose'],
+        ['Id' => 2, 'Naam' => 'Soja', 'Omschrijving' => 'Bevat soja'],
+    ]);
+    DB::table('Product')->insert([
+        ['Id' => 1, 'Naam' => 'Zoute Ruitjes', 'Barcode' => '1000000000001'],
+        ['Id' => 2, 'Naam' => 'Kruis Drop', 'Barcode' => '1000000000002'],
+        ['Id' => 3, 'Naam' => 'Drop Ninja\'s', 'Barcode' => '1000000000003'],
+        ['Id' => 4, 'Naam' => 'Product Zonder Allergeen', 'Barcode' => '1000000000004'],
+    ]);
+    DB::table('Magazijn')->insert([
+        ['ProductId' => 1, 'VerpakkingsEenheid' => 1, 'AantalAanwezig' => 20],
+        ['ProductId' => 2, 'VerpakkingsEenheid' => 1, 'AantalAanwezig' => 30],
+        ['ProductId' => 3, 'VerpakkingsEenheid' => 1, 'AantalAanwezig' => 40],
+        ['ProductId' => 4, 'VerpakkingsEenheid' => 1, 'AantalAanwezig' => 50],
+    ]);
+    DB::table('ProductPerAllergeen')->insert([
+        ['ProductId' => 1, 'AllergeenId' => 2],
+        ['ProductId' => 2, 'AllergeenId' => 1],
+        ['ProductId' => 3, 'AllergeenId' => 2],
+    ]);
+
+    $this->actingAs($user)
+        ->get(route('allergenen.index'))
+        ->assertSeeInOrder(['Drop Ninja\'s', 'Kruis Drop', 'Zoute Ruitjes'])
+        ->assertDontSee('Product Zonder Allergeen')
+        ->assertSee('Overzicht Allergenen')
+        ->assertSee('40');
+
+    $this->actingAs($user)
+        ->get(route('allergenen.index', ['allergeen' => 1]))
+        ->assertSee('Kruis Drop')
+        ->assertDontSee('Zoute Ruitjes')
+        ->assertDontSee('Drop Ninja\'s');
+});
+
+it('toont leveranciersgegevens van de meest recente levering bij een product', function () {
+    $user = User::factory()->create(['rolename' => 'manager']);
+    DB::table('Product')->insert([
+        ['Id' => 1, 'Naam' => 'Kruis Drop', 'Barcode' => '1000000000001'],
+    ]);
+    DB::table('Contact')->insert([
+        ['Id' => 1, 'Stad' => 'Hilvarenbeek', 'Straat' => 'Van Gilslaan', 'Huisnummer' => 34, 'Postcode' => '5081AB'],
+        ['Id' => 2, 'Stad' => 'Lunteren', 'Straat' => 'Leon van Bonstraat', 'Huisnummer' => 213, 'Postcode' => '6741AA'],
+    ]);
+    DB::table('Leverancier')->insert([
+        ['Id' => 1, 'Naam' => 'Venco', 'ContactPersoon' => 'Bert van Linge', 'LeverancierNummer' => 'L1', 'Mobiel' => '0611111111', 'ContactId' => 1],
+        ['Id' => 2, 'Naam' => 'De Bron', 'ContactPersoon' => 'Remco Veenstra', 'LeverancierNummer' => 'L2', 'Mobiel' => '0622222222', 'ContactId' => 2],
+    ]);
+    DB::table('ProductPerLeverancier')->insert([
+        ['ProductId' => 1, 'LeverancierId' => 1, 'DatumLevering' => '2025-01-01', 'Aantal' => 2],
+        ['ProductId' => 1, 'LeverancierId' => 2, 'DatumLevering' => '2025-02-01', 'Aantal' => 3],
+    ]);
+
+    $this->actingAs($user)
+        ->get(route('allergenen.leverancier', 1))
+        ->assertSee('De Bron')
+        ->assertSee('Remco Veenstra')
+        ->assertSee('0622222222')
+        ->assertSee('Lunteren')
+        ->assertSee('Leon van Bonstraat')
+        ->assertSee('213')
+        ->assertDontSee('Venco');
+});
+
+it('meldt wanneer de leverancier geen adresgegevens heeft', function () {
+    $user = User::factory()->create(['rolename' => 'manager']);
+    DB::table('Product')->insert([
+        ['Id' => 1, 'Naam' => 'Drop Ninja\'s', 'Barcode' => '1000000000001'],
+    ]);
+    DB::table('Contact')->insert([
+        ['Id' => 1, 'Stad' => '', 'Straat' => '', 'Huisnummer' => 0, 'Postcode' => ''],
+    ]);
+    DB::table('Leverancier')->insert([
+        ['Id' => 1, 'Naam' => 'Ninja Sweets', 'ContactPersoon' => 'Sam Smit', 'LeverancierNummer' => 'L1', 'Mobiel' => '0633333333', 'ContactId' => 1],
+    ]);
+    DB::table('ProductPerLeverancier')->insert([
+        ['ProductId' => 1, 'LeverancierId' => 1, 'DatumLevering' => '2025-01-01', 'Aantal' => 2],
+    ]);
+
+    $this->actingAs($user)
+        ->get(route('allergenen.leverancier', 1))
+        ->assertSee('Ninja Sweets')
+        ->assertSee('Sam Smit')
+        ->assertSee('0633333333')
+        ->assertSee('Er zijn geen adresgegevens bekend.');
+});
+
+it('beschermt het allergenenoverzicht tegen gasten en andere rollen', function () {
+    $this->get(route('allergenen.index'))->assertRedirect(route('login'));
+
+    $klant = User::factory()->create(['rolename' => 'klant']);
+
+    $this->actingAs($klant)->get(route('allergenen.index'))->assertForbidden();
+});
+
+it('wijst een allergeenfilter af die niet in de keuzelijst bestaat', function () {
+    $manager = User::factory()->create(['rolename' => 'manager']);
+
+    $this->actingAs($manager)
+        ->get(route('allergenen.index', ['allergeen' => 999]))
+        ->assertSessionHasErrors('allergeen');
+});

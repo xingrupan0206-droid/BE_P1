@@ -42,8 +42,17 @@
                     @endif
 
                     @if ($userRole === 'manager')
+                        <x-nav-link :href="route('allergenen.index')" :active="request()->routeIs('allergenen.*')">
+                            {{ __('Overzicht Allergenen') }}
+                        </x-nav-link>
                         <x-nav-link :href="route('leveranciers.wijzigen.index')" :active="request()->routeIs('leveranciers.wijzigen.*')">
                             {{ __('Wijzigen Leveranciers') }}
+                        </x-nav-link>
+                    @endif
+
+                    @if ($userRole === 'admin')
+                        <x-nav-link :href="route('allergenen.index')" :active="request()->routeIs('allergenen.*')">
+                            {{ __('Overzicht Allergenen') }}
                         </x-nav-link>
                     @endif
 
@@ -130,8 +139,17 @@
             @endif
 
             @if ($userRole === 'manager')
+                <x-responsive-nav-link :href="route('allergenen.index')" :active="request()->routeIs('allergenen.*')">
+                    {{ __('Overzicht Allergenen') }}
+                </x-responsive-nav-link>
                 <x-responsive-nav-link :href="route('leveranciers.wijzigen.index')" :active="request()->routeIs('leveranciers.wijzigen.*')">
                     {{ __('Wijzigen Leveranciers') }}
+                </x-responsive-nav-link>
+            @endif
+
+            @if ($userRole === 'admin')
+                <x-responsive-nav-link :href="route('allergenen.index')" :active="request()->routeIs('allergenen.*')">
+                    {{ __('Overzicht Allergenen') }}
                 </x-responsive-nav-link>
             @endif
 
