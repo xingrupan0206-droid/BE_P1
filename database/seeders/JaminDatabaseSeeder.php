@@ -26,6 +26,7 @@ class JaminDatabaseSeeder extends Seeder
             ['Id' => 11, 'Naam' => 'Drop Munten', 'Barcode' => '8719587322345', 'IsActief' => true],
             ['Id' => 12, 'Naam' => 'Kruis Drop', 'Barcode' => '8719587322265', 'IsActief' => true],
             ['Id' => 13, 'Naam' => 'Zoute Ruitjes', 'Barcode' => '8719587323256', 'IsActief' => true],
+            ['Id' => 14, 'Naam' => 'Drop ninja’s', 'Barcode' => '8719587323277', 'IsActief' => true],
         ]);
 
         DB::table('Allergeen')->insert([
@@ -36,13 +37,23 @@ class JaminDatabaseSeeder extends Seeder
             ['Id' => 5, 'Naam' => 'Soja', 'Omschrijving' => 'Dit product bevat soja'],
         ]);
 
+        DB::table('Contact')->insert([
+            ['Id' => 1, 'Straat' => 'Van Gilslaan', 'Huisnummer' => 34, 'Postcode' => '1045CB', 'Stad' => 'Hilvarenbeek'],
+            ['Id' => 2, 'Straat' => 'Den Dolderpad', 'Huisnummer' => 2, 'Postcode' => '1067RC', 'Stad' => 'Utrecht'],
+            ['Id' => 3, 'Straat' => 'Fredo Raalteweg', 'Huisnummer' => 257, 'Postcode' => '1236OP', 'Stad' => 'Nijmegen'],
+            ['Id' => 4, 'Straat' => 'Bertrand Russellhof', 'Huisnummer' => 21, 'Postcode' => '2034AP', 'Stad' => 'Den Haag'],
+            ['Id' => 5, 'Straat' => 'Leon van Bonstraat', 'Huisnummer' => 213, 'Postcode' => '145XC', 'Stad' => 'Lunteren'],
+            ['Id' => 6, 'Straat' => 'Bea van Lingenlaan', 'Huisnummer' => 234, 'Postcode' => '2197FG', 'Stad' => 'Sint Pancras'],
+        ]);
+
         DB::table('Leverancier')->insert([
-            ['Id' => 1, 'Naam' => 'Venco', 'ContactPersoon' => 'Bert van Linge', 'LeverancierNummer' => 'L1029384719', 'Mobiel' => '06-28493827'],
-            ['Id' => 2, 'Naam' => 'Astra Sweets', 'ContactPersoon' => 'Jasper de Monte', 'LeverancierNummer' => 'L1029284315', 'Mobiel' => '06-39398734'],
-            ['Id' => 3, 'Naam' => 'Haribo', 'ContactPersoon' => 'Sven Stalman', 'LeverancierNummer' => 'L1029324748', 'Mobiel' => '06-24383291'],
-            ['Id' => 4, 'Naam' => 'Basset', 'ContactPersoon' => 'Joyce Stelterberg', 'LeverancierNummer' => 'L1023845773', 'Mobiel' => '06-48293823'],
-            ['Id' => 5, 'Naam' => 'De Bron', 'ContactPersoon' => 'Remco Veenstra', 'LeverancierNummer' => 'L1023857736', 'Mobiel' => '06-34291234'],
-            ['Id' => 6, 'Naam' => 'Quality Street', 'ContactPersoon' => 'Johan Nooij', 'LeverancierNummer' => 'L1029234586', 'Mobiel' => '06-23458456'],
+            ['Id' => 1, 'Naam' => 'Venco', 'ContactPersoon' => 'Bert van Linge', 'LeverancierNummer' => 'L1029384719', 'Mobiel' => '06-28493827', 'ContactId' => 1],
+            ['Id' => 2, 'Naam' => 'Astra Sweets', 'ContactPersoon' => 'Jasper de Monte', 'LeverancierNummer' => 'L1029284315', 'Mobiel' => '06-39398734', 'ContactId' => 2],
+            ['Id' => 3, 'Naam' => 'Haribo', 'ContactPersoon' => 'Sven Stalman', 'LeverancierNummer' => 'L1029324748', 'Mobiel' => '06-24383291', 'ContactId' => 3],
+            ['Id' => 4, 'Naam' => 'Basset', 'ContactPersoon' => 'Joyce Stelterberg', 'LeverancierNummer' => 'L1023845773', 'Mobiel' => '06-48293823', 'ContactId' => 4],
+            ['Id' => 5, 'Naam' => 'De Bron', 'ContactPersoon' => 'Remco Veenstra', 'LeverancierNummer' => 'L1023857736', 'Mobiel' => '06-34291234', 'ContactId' => 5],
+            ['Id' => 6, 'Naam' => 'Quality Street', 'ContactPersoon' => 'Johan Nooij', 'LeverancierNummer' => 'L1029234586', 'Mobiel' => '06-23458456', 'ContactId' => 6],
+            ['Id' => 7, 'Naam' => 'Hom Ken Food', 'ContactPersoon' => 'Hom Ken', 'LeverancierNummer' => 'L102934599', 'Mobiel' => '06-23458477', 'ContactId' => null],
         ]);
 
         DB::table('Magazijn')->insert([
@@ -74,6 +85,7 @@ class JaminDatabaseSeeder extends Seeder
             ['Id' => 10, 'ProductId' => 13, 'AllergeenId' => 1],
             ['Id' => 11, 'ProductId' => 13, 'AllergeenId' => 4],
             ['Id' => 12, 'ProductId' => 13, 'AllergeenId' => 5],
+            ['Id' => 13, 'ProductId' => 14, 'AllergeenId' => 5],
         ]);
 
         DB::table('ProductPerLeverancier')->insert([
@@ -94,6 +106,7 @@ class JaminDatabaseSeeder extends Seeder
             ['Id' => 15, 'LeverancierId' => 5, 'ProductId' => 11, 'DatumLevering' => '2024-11-19', 'Aantal' => 60, 'DatumEerstVolgendeLevering' => '2024-11-26'],
             ['Id' => 16, 'LeverancierId' => 5, 'ProductId' => 12, 'DatumLevering' => '2024-11-11', 'Aantal' => 45, 'DatumEerstVolgendeLevering' => null],
             ['Id' => 17, 'LeverancierId' => 5, 'ProductId' => 13, 'DatumLevering' => '2024-11-12', 'Aantal' => 23, 'DatumEerstVolgendeLevering' => null],
+            ['Id' => 18, 'LeverancierId' => 7, 'ProductId' => 14, 'DatumLevering' => '2023-04-14', 'Aantal' => 20, 'DatumEerstVolgendeLevering' => null],
         ]);
     }
 }

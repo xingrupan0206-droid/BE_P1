@@ -34,7 +34,8 @@ INSERT INTO Product (Id, Naam, Barcode) VALUES
 (10, 'Winegums', '8719587327527'),
 (11, 'Drop Munten', '8719587322345'),
 (12, 'Kruis Drop', '8719587322265'),
-(13, 'Zoute Ruitjes', '8719587323256');
+(13, 'Zoute Ruitjes', '8719587323256'),
+(14, 'Drop ninja’s', '8719587323277');
 
 UPDATE Product SET IsActief = FALSE WHERE Id = 10;
 
@@ -90,7 +91,7 @@ CREATE TABLE Leverancier (
     ContactPersoon VARCHAR(100) NOT NULL,
     LeverancierNummer VARCHAR(20) NOT NULL UNIQUE,
     Mobiel VARCHAR(20) NOT NULL,
-    ContactId INT UNSIGNED NOT NULL,
+    ContactId INT UNSIGNED NULL,
 
     CONSTRAINT FK_Leverancier_Contact
         FOREIGN KEY (ContactId)
@@ -105,7 +106,8 @@ VALUES
 (3, 'Haribo', 'Sven Stalman', 'L1029324748', '06-24383291', 3),
 (4, 'Basset', 'Joyce Stelterberg', 'L1023845773', '06-48293823', 4),
 (5, 'De Bron', 'Remco Veenstra', 'L1023857736', '06-34291234', 5),
-(6, 'Quality Street', 'Johan Nooij', 'L1029234586', '06-23458456', 6);
+(6, 'Quality Street', 'Johan Nooij', 'L1029234586', '06-23458456', 6),
+(7, 'Hom Ken Food', 'Hom Ken', 'L102934599', '06-23458477', NULL);
 
 
 -- =========================================
@@ -173,7 +175,8 @@ VALUES
 (9, 12, 4),
 (10, 13, 1),
 (11, 13, 4),
-(12, 13, 5);
+(12, 13, 5),
+(13, 14, 5);
 
 
 -- =========================================
@@ -216,4 +219,5 @@ VALUES
 (14, 5, 11, '2024-11-10', 47, '2024-11-17'),
 (15, 5, 11, '2024-11-19', 60, '2024-11-26'),
 (16, 5, 12, '2024-11-11', 45, NULL),
-(17, 5, 13, '2024-11-12', 23, NULL);
+(17, 5, 13, '2024-11-12', 23, NULL),
+(18, 7, 14, '2023-04-14', 20, NULL);

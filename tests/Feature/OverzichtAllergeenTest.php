@@ -74,13 +74,10 @@ it('toont leveranciersgegevens van de meest recente levering bij een product', f
 it('meldt wanneer de leverancier geen adresgegevens heeft', function () {
     $user = User::factory()->create(['rolename' => 'manager']);
     DB::table('Product')->insert([
-        ['Id' => 1, 'Naam' => 'Drop Ninja\'s', 'Barcode' => '1000000000001'],
-    ]);
-    DB::table('Contact')->insert([
-        ['Id' => 1, 'Stad' => '', 'Straat' => '', 'Huisnummer' => 0, 'Postcode' => ''],
+        ['Id' => 1, 'Naam' => 'Drop ninja’s', 'Barcode' => '1000000000001'],
     ]);
     DB::table('Leverancier')->insert([
-        ['Id' => 1, 'Naam' => 'Ninja Sweets', 'ContactPersoon' => 'Sam Smit', 'LeverancierNummer' => 'L1', 'Mobiel' => '0633333333', 'ContactId' => 1],
+        ['Id' => 1, 'Naam' => 'Hom Ken Food', 'ContactPersoon' => 'Hom Ken', 'LeverancierNummer' => 'L1', 'Mobiel' => '0633333333', 'ContactId' => null],
     ]);
     DB::table('ProductPerLeverancier')->insert([
         ['ProductId' => 1, 'LeverancierId' => 1, 'DatumLevering' => '2025-01-01', 'Aantal' => 2],
@@ -88,8 +85,8 @@ it('meldt wanneer de leverancier geen adresgegevens heeft', function () {
 
     $this->actingAs($user)
         ->get(route('allergenen.leverancier', 1))
-        ->assertSee('Ninja Sweets')
-        ->assertSee('Sam Smit')
+        ->assertSee('Hom Ken Food')
+        ->assertSee('Hom Ken')
         ->assertSee('0633333333')
         ->assertSee('Er zijn geen adresgegevens bekend.');
 });
