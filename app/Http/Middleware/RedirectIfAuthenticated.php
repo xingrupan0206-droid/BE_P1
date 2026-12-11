@@ -23,7 +23,7 @@ class RedirectIfAuthenticated
                 $role = strtolower(Auth::user()->rolename ?? '');
 
                 return match ($role) {
-                    'admin' => redirect()->route('admin.index'),
+                    'admin' => redirect()->route('dashboard'),
                     'magazijnmedewerker' => redirect()->route('magazijnmedewerker.index'),
                     default => redirect()->route('klant.index'),
                 };

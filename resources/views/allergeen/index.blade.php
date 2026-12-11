@@ -59,8 +59,17 @@
                                         <td colspan="5" class="p-3">Er zijn geen producten met allergenen.</td>
                                     </tr>
                                 @endforelse
+                                @for ($emptyRow = 0; $emptyRow < 5 - max($producten->count(), 1); $emptyRow++)
+                                    <tr class="h-14 border-b border-gray-200" aria-hidden="true">
+                                        <td colspan="5"></td>
+                                    </tr>
+                                @endfor
                             </tbody>
                         </table>
+                    </div>
+
+                    <div class="mt-4">
+                        {{ $producten->links() }}
                     </div>
                 </div>
             </div>

@@ -57,4 +57,41 @@ class RoleRedirectTest extends TestCase
 
         $response->assertRedirect(route('klant.index'));
     }
+
+    public function test_admin_gaat_na_login_naar_dashboard(): void
+    {
+        $user = User::factory()->create([
+            'email' => 'admin@test.nl',
+            'password' => 'password',
+            'rolename' => 'admin',
+        ]);
+
+        $response = $this->post('/login', [
+            'email' => 'admin@test.nl',
+            'password' => 'password',
+        ]);
+
+        $response->assertRedirect(route('dashboard'));
+    }
+
+    public function test_ingelogde_admin_die_login_opent_gaat_naar_dashboard(): void
+    {
+        $admin = User::factory()->create(['rolename' => 'admin']);
+
+        $response = $this->actingAs($admin)->get('/login');
+
+        $response->assertRedirect(route('dashboard'));
+    }
+
+    public function test_admin_ziet_op_dashboard_een_link_naar_leveranciers_wijzigen(): void
+    {
+        $admin = User::factory()->create(['rolename' => 'admin']);
+
+        $this->actingAs($admin)
+            ->get(route('dashboard'))
+            ->assertSee('Wijzigen leveranciers')
+            ->assertSee(route('leveranciers.wijzigen.index'))
+            ->assertSee('Overzicht Allergenen')
+            ->assertSee(route('allergenen.index'));
+    }
 }

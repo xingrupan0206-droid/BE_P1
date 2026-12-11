@@ -32,7 +32,7 @@ class AuthenticatedSessionController extends Controller
 
         return match($role) {
             'klant' => redirect()->route('klant.index'),
-            'admin' => redirect()->route('admin.index'),
+            'admin' => redirect()->route('dashboard'),
             'magazijnmedewerker' => redirect()->route('magazijnmedewerker.index'),
             default => redirect()->route('dashboard'),
         };

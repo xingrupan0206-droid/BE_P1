@@ -2,6 +2,7 @@
 
 namespace App\Providers\allergeen\index;
 
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -10,7 +11,7 @@ class Index
     /**
      * @return array{
      *     allergenen: Collection<int, object>,
-     *     producten: Collection<int, object>,
+     *     producten: LengthAwarePaginator,
      *     selectedAllergeenId: int|null
      * }
      */
@@ -37,7 +38,8 @@ class Index
             ])
             ->orderBy('p.Naam')
             ->orderBy('a.Naam')
-            ->get();
+            ->paginate(5)
+            ->withQueryString();
 
         return [
             'allergenen' => $allergenen,

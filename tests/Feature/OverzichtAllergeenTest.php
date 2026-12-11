@@ -106,3 +106,42 @@ it('wijst een allergeenfilter af die niet in de keuzelijst bestaat', function ()
         ->get(route('allergenen.index', ['allergeen' => 999]))
         ->assertSessionHasErrors('allergeen');
 });
+
+it('toont vijf producten per pagina en behoudt het allergeenfilter en de tabelhoogte', function () {
+    $manager = User::factory()->create(['rolename' => 'manager']);
+    DB::table('Allergeen')->insert([
+        ['Id' => 1, 'Naam' => 'Soja', 'Omschrijving' => 'Bevat soja'],
+    ]);
+
+    foreach (range(1, 6) as $productId) {
+        DB::table('Product')->insert([
+            'Id' => $productId,
+            'Naam' => 'Soja Product '.$productId,
+            'Barcode' => '10000000000'.$productId,
+        ]);
+        DB::table('ProductPerAllergeen')->insert([
+            'ProductId' => $productId,
+            'AllergeenId' => 1,
+        ]);
+    }
+
+    $this->actingAs($manager)
+        ->get(route('allergenen.index', ['allergeen' => 1]))
+        ->assertSeeInOrder([
+            'Soja Product 1',
+            'Soja Product 2',
+            'Soja Product 3',
+            'Soja Product 4',
+            'Soja Product 5',
+        ])
+        ->assertDontSee('Soja Product 6')
+        ->assertSee('allergeen=1')
+        ->assertSee('page=2');
+
+    $lastPage = $this->get(route('allergenen.index', ['allergeen' => 1, 'page' => 2]))
+        ->assertSee('Soja Product 5')
+        ->assertSee('Soja Product 6')
+        ->assertDontSee('Soja Product 1');
+
+    expect(substr_count($lastPage->getContent(), 'class="h-14 border-b border-gray-200" aria-hidden="true"'))->toBe(4);
+});
