@@ -22,24 +22,38 @@ class Index
             ->orderBy('Naam')
             ->get();
 
-        $producten = DB::table('ProductPerAllergeen as pa')
-            ->join('Product as p', 'p.Id', '=', 'pa.ProductId')
-            ->join('Allergeen as a', 'a.Id', '=', 'pa.AllergeenId')
+        $producten = DB::table('Product as p')
             ->leftJoin('Magazijn as m', 'm.ProductId', '=', 'p.Id')
             ->when($allergeenId !== null, function ($query) use ($allergeenId): void {
-                $query->where('a.Id', $allergeenId);
+                $query->whereExists(function ($subQuery) use ($allergeenId): void {
+                    $subQuery->selectRaw('1')
+                        ->from('ProductPerAllergeen as pa')
+                        ->whereColumn('pa.ProductId', 'p.Id')
+                        ->where('pa.AllergeenId', $allergeenId);
+                });
             })
             ->select([
                 'p.Id as ProductId',
                 'p.Naam as ProductNaam',
-                'a.Naam as AllergeenNaam',
-                'a.Omschrijving',
                 'm.AantalAanwezig',
             ])
             ->orderBy('p.Naam')
-            ->orderBy('a.Naam')
             ->paginate(5)
             ->withQueryString();
+
+        $allergenenPerProduct = DB::table('ProductPerAllergeen as pa')
+            ->join('Allergeen as a', 'a.Id', '=', 'pa.AllergeenId')
+            ->whereIn('pa.ProductId', $producten->getCollection()->pluck('ProductId'))
+            ->select(['pa.ProductId', 'a.Naam', 'a.Omschrijving'])
+            ->orderBy('a.Naam')
+            ->get()
+            ->groupBy('ProductId');
+
+        $producten->getCollection()->transform(function (object $product) use ($allergenenPerProduct): object {
+            $product->Allergenen = $allergenenPerProduct->get($product->ProductId, collect());
+
+            return $product;
+        });
 
         return [
             'allergenen' => $allergenen,

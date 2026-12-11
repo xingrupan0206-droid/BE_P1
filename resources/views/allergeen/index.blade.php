@@ -43,8 +43,20 @@
                                 @forelse ($producten as $product)
                                     <tr class="border-b border-gray-200">
                                         <td class="p-3">{{ $product->ProductNaam }}</td>
-                                        <td class="p-3">{{ $product->AllergeenNaam }}</td>
-                                        <td class="p-3">{{ $product->Omschrijving }}</td>
+                                        <td class="p-3">
+                                            @forelse ($product->Allergenen as $allergeen)
+                                                <div>{{ $allergeen->Naam }}</div>
+                                            @empty
+                                                -
+                                            @endforelse
+                                        </td>
+                                        <td class="p-3">
+                                            @forelse ($product->Allergenen as $allergeen)
+                                                <div>{{ $allergeen->Omschrijving }}</div>
+                                            @empty
+                                                Dit product bevat geen allergeen
+                                            @endforelse
+                                        </td>
                                         <td class="p-3 text-center">{{ $product->AantalAanwezig ?? 'Onbekend' }}</td>
                                         <td class="p-3 text-center">
                                             <a href="{{ route('allergenen.leverancier', $product->ProductId) }}"

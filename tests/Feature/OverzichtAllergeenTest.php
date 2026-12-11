@@ -25,21 +25,27 @@ it('toont alleen producten met allergenen in alfabetische volgorde en filtert op
     DB::table('ProductPerAllergeen')->insert([
         ['ProductId' => 1, 'AllergeenId' => 2],
         ['ProductId' => 2, 'AllergeenId' => 1],
+        ['ProductId' => 2, 'AllergeenId' => 2],
         ['ProductId' => 3, 'AllergeenId' => 2],
     ]);
 
     $this->actingAs($user)
         ->get(route('allergenen.index'))
-        ->assertSeeInOrder(['Drop Ninja\'s', 'Kruis Drop', 'Zoute Ruitjes'])
-        ->assertDontSee('Product Zonder Allergeen')
+        ->assertSeeInOrder(['Drop Ninja\'s', 'Kruis Drop', 'Product Zonder Allergeen', 'Zoute Ruitjes'])
         ->assertSee('Overzicht Allergenen')
+        ->assertSee('Bevat lactose')
+        ->assertSee('Bevat soja')
+        ->assertSee('-')
+        ->assertSee('Dit product bevat geen allergeen')
         ->assertSee('40');
+    expect(substr_count($this->get(route('allergenen.index'))->getContent(), '<td class="p-3">Kruis Drop</td>'))->toBe(1);
 
     $this->actingAs($user)
         ->get(route('allergenen.index', ['allergeen' => 1]))
         ->assertSee('Kruis Drop')
         ->assertDontSee('Zoute Ruitjes')
-        ->assertDontSee('Drop Ninja\'s');
+        ->assertDontSee('Drop Ninja\'s')
+        ->assertDontSee('Product Zonder Allergeen');
 });
 
 it('toont leveranciersgegevens van de meest recente levering bij een product', function () {
